@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>عملاء خرائط قوقل — SERVERNET</title>
+  <title>وكيل عملاء قوقل ماب — SERVERNET</title>
   <style>
     * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
     body {
       margin: 0;
-      padding: 20px;
+      padding: 18px;
       background: #12091f;
       color: #f5f2fa;
     }
+    .container { max-width: 1220px; margin: 0 auto; }
     .header {
       display: flex;
       flex-wrap: wrap;
@@ -19,36 +20,69 @@
       align-items: center;
       gap: 12px;
       margin-bottom: 18px;
-      padding-bottom: 12px;
+      padding-bottom: 14px;
       border-bottom: 1px solid rgba(212, 175, 55, 0.35);
     }
     h1 { margin: 0; font-size: 20px; color: #f5c84c; }
     .meta { font-size: 13px; color: #cfc6df; }
-    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
-    select, button, a.btn {
-      border: none;
-      border-radius: 8px;
-      padding: 8px 12px;
+    .alert {
+      padding: 11px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
       font-size: 13px;
-      cursor: pointer;
+    }
+    .alert-ok {
+      background: rgba(30, 168, 82, 0.18);
+      border: 1px solid rgba(30, 168, 82, 0.55);
+      color: #a7f3c2;
+    }
+    .alert-err {
+      background: rgba(220, 53, 69, 0.18);
+      border: 1px solid rgba(220, 53, 69, 0.55);
+      color: #ffb3bc;
+    }
+    .panel {
+      background: #1b0f2e;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .row-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    input[type="text"], select, button, a.btn {
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13px;
+      border: 1px solid rgba(212, 175, 55, 0.4);
       text-decoration: none;
+    }
+    input[type="text"], select {
+      background: #24143b;
+      color: #fff;
+    }
+    input[type="text"] { flex: 1; min-width: 230px; }
+    button, a.btn {
+      cursor: pointer;
+      border: none;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
     }
-    select {
-      background: #221338;
-      color: #fff;
-      border: 1px solid rgba(212, 175, 55, 0.4);
-    }
-    .btn-filter { background: #f5c84c; color: #160b26; font-weight: bold; }
+    .btn-gold { background: #f5c84c; color: #160b26; font-weight: bold; }
+    .btn-gold:disabled { opacity: 0.6; cursor: wait; }
     .table-wrap {
       overflow-x: auto;
       background: #1b0f2e;
       border-radius: 12px;
       border: 1px solid rgba(212, 175, 55, 0.25);
     }
-    table { width: 100%; border-collapse: collapse; min-width: 820px; }
+    table { width: 100%; border-collapse: collapse; min-width: 860px; }
     th, td {
       padding: 12px;
       text-align: right;
@@ -64,17 +98,23 @@
       font-size: 11px;
       background: rgba(245, 200, 76, 0.16);
       color: #ffd966;
+      margin-bottom: 4px;
     }
     .pitch-box {
-      max-width: 340px;
+      max-width: 360px;
       white-space: pre-line;
-      line-height: 1.5;
+      line-height: 1.55;
       color: #ece6f7;
     }
-    .actions { display: flex; flex-direction: column; gap: 8px; min-width: 130px; }
+    .actions { display: flex; flex-direction: column; gap: 8px; min-width: 140px; }
     .btn-copy { background: #37205c; color: #fff; }
     .btn-wa { background: #1ea852; color: #fff; font-weight: bold; }
     .btn-disabled { background: #444; color: #aaa; pointer-events: none; }
+    .status-select {
+      padding: 6px 8px;
+      font-size: 12px;
+      width: 125px;
+    }
     .toast {
       position: fixed;
       bottom: 18px;
@@ -86,98 +126,141 @@
       font-weight: bold;
       font-size: 13px;
       display: none;
+      z-index: 999;
     }
   </style>
 </head>
 <body>
-  <div class="header">
-    <div>
-      <h1>لوحة عملاء خرائط قوقل — SERVERNET</h1>
-      <div class="meta">خدمات الإنترنت الشاملة • servernet.ct.ws • 0508928219</div>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>لوحة وكيل عملاء قوقل ماب — SERVERNET</h1>
+        <div class="meta">خدمات الإنترنت الشاملة • servernet.ct.ws • 0508928219</div>
+      </div>
+      <div class="meta">النتائج المعروضة: <strong>{{ leads|length }}</strong></div>
     </div>
-    <div class="meta">عدد النتائج المعروضة: <strong>{{ leads|length }}</strong></div>
-  </div>
 
-  <form class="filters" method="get" action="/">
-    <select name="audit">
-      <option value="ALL" {% if audit_filter == 'ALL' %}selected{% endif %}>كل حالات الفحص</option>
-      <option value="NO_WEBSITE" {% if audit_filter == 'NO_WEBSITE' %}selected{% endif %}>بدون موقع</option>
-      <option value="SOCIAL_ONLY" {% if audit_filter == 'SOCIAL_ONLY' %}selected{% endif %}>روابط تواصل فقط</option>
-      <option value="NEEDS_UPGRADE" {% if audit_filter == 'NEEDS_UPGRADE' %}selected{% endif %}>يحتاج تطوير</option>
-      <option value="BROKEN_SITE" {% if audit_filter == 'BROKEN_SITE' %}selected{% endif %}>موقع متعطل/بطيء</option>
-    </select>
+    {% if msg %}
+      <div class="alert alert-ok">{{ msg }}</div>
+    {% endif %}
+    {% if err %}
+      <div class="alert alert-err">{{ err }}</div>
+    {% endif %}
 
-    <select name="outreach">
-      <option value="ALL" {% if outreach_filter == 'ALL' %}selected{% endif %}>كل حالات التواصل</option>
-      <option value="NEW" {% if outreach_filter == 'NEW' %}selected{% endif %}>جديد (NEW)</option>
-      <option value="SENT" {% if outreach_filter == 'SENT' %}selected{% endif %}>تم الإرسال (SENT)</option>
-      <option value="REPLIED" {% if outreach_filter == 'REPLIED' %}selected{% endif %}>ردّ (REPLIED)</option>
-      <option value="CLOSED" {% if outreach_filter == 'CLOSED' %}selected{% endif %}>تم الاتفاق (CLOSED)</option>
-    </select>
+    <!-- نموذج تشغيل بحث جديد -->
+    <div class="panel">
+      <form class="row-form" method="post" action="/search" onsubmit="lockSearchBtn(this)">
+        <input
+          type="text"
+          name="query_text"
+          placeholder="اكتب المجال والمدينة (مثال: عيادات أسنان جدة، مطاعم جدة، مكاتب عقار الرياض)"
+          required
+        />
+        <select name="limit" title="عدد النتائج للفحص">
+          <option value="3">3 نتائج (سريع)</option>
+          <option value="5" selected>5 نتائج</option>
+          <option value="8">8 نتائج</option>
+        </select>
+        <button type="submit" class="btn-gold" id="search-btn">بحث وفحص الآن</button>
+      </form>
+    </div>
 
-    <button type="submit" class="btn-filter">تطبيق الفلتر</button>
-  </form>
+    <!-- فلاتر العرض -->
+    <form class="row-form" method="get" action="/" style="margin-bottom: 14px;">
+      <select name="audit">
+        <option value="ALL" {% if audit_filter == 'ALL' %}selected{% endif %}>كل حالات الفحص</option>
+        <option value="NO_WEBSITE" {% if audit_filter == 'NO_WEBSITE' %}selected{% endif %}>بدون موقع</option>
+        <option value="SOCIAL_ONLY" {% if audit_filter == 'SOCIAL_ONLY' %}selected{% endif %}>روابط تواصل فقط</option>
+        <option value="NEEDS_UPGRADE" {% if audit_filter == 'NEEDS_UPGRADE' %}selected{% endif %}>يحتاج تطوير</option>
+        <option value="BROKEN_SITE" {% if audit_filter == 'BROKEN_SITE' %}selected{% endif %}>موقع متعطل/بطيء</option>
+      </select>
 
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>النشاط التجاري</th>
-          <th>الحالة والتقييم</th>
-          <th>الرسالة المقترحة</th>
-          <th>حالة التواصل</th>
-          <th>الإجراءات</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for lead in leads %}
-        <tr>
-          <td>
-            <strong>{{ lead.business_name }}</strong><br />
-            <span class="meta">{{ lead.category or 'نشاط' }}</span><br />
-            <span class="meta">{{ lead.phone or 'بدون رقم' }}</span>
-            {% if lead.website_url %}
-              <br /><a href="{{ lead.website_url }}" target="_blank" style="color:#9ec5ff;font-size:12px;">زيارة الرابط الحالي</a>
-            {% endif %}
-          </td>
-          <td>
-            <span class="badge">{{ lead.audit_status }}</span><br />
-            <span class="meta">{{ lead.audit_notes }}</span><br />
-            <span class="meta">تقييم: {{ lead.rating or '-' }} ({{ lead.reviews_count or 0 }})</span>
-          </td>
-          <td>
-            <div class="pitch-box" id="pitch-{{ lead.id }}">{{ lead.generated_pitch }}</div>
-          </td>
-          <td>
-            <span class="badge" id="status-{{ lead.id }}">{{ lead.outreach_status }}</span>
-          </td>
-          <td>
-            <div class="actions">
-              <button type="button" class="btn-copy" onclick="copyPitch({{ lead.id }})">نسخ الرسالة</button>
-              {% if lead.wa_link %}
-                <a
-                  href="{{ lead.wa_link }}"
-                  target="_blank"
-                  rel="noopener"
-                  class="btn btn-wa"
-                  onclick="markSent({{ lead.id }})"
-                >فتح واتساب</a>
-              {% else %}
-                <span class="btn btn-disabled">لا يوجد رقم واتساب</span>
+      <select name="outreach">
+        <option value="ALL" {% if outreach_filter == 'ALL' %}selected{% endif %}>كل حالات التواصل</option>
+        <option value="NEW" {% if outreach_filter == 'NEW' %}selected{% endif %}>جديد (NEW)</option>
+        <option value="SENT" {% if outreach_filter == 'SENT' %}selected{% endif %}>تم الإرسال (SENT)</option>
+        <option value="REPLIED" {% if outreach_filter == 'REPLIED' %}selected{% endif %}>ردّ (REPLIED)</option>
+        <option value="CLOSED" {% if outreach_filter == 'CLOSED' %}selected{% endif %}>تم الاتفاق (CLOSED)</option>
+        <option value="IGNORED" {% if outreach_filter == 'IGNORED' %}selected{% endif %}>مستبعد (IGNORED)</option>
+      </select>
+
+      <button type="submit" class="btn-gold">تصفية النتائج</button>
+    </form>
+
+    <!-- جدول العملاء -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>النشاط التجاري</th>
+            <th>الفحص والتقييم</th>
+            <th>العرض المقترح</th>
+            <th>حالة التواصل</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for lead in leads %}
+          <tr>
+            <td>
+              <strong>{{ lead.business_name }}</strong><br />
+              <span class="meta">{{ lead.category or 'نشاط' }}</span><br />
+              <span class="meta">{{ lead.phone or 'بدون رقم' }}</span>
+              {% if lead.website_url %}
+                <br /><a href="{{ lead.website_url }}" target="_blank" rel="noopener" style="color:#9ec5ff;font-size:12px;">معاينة الموقع الحالي</a>
               {% endif %}
-            </div>
-          </td>
-        </tr>
-        {% else %}
-        <tr>
-          <td colspan="5" style="text-align:center; padding:24px;">لا توجد سجلات مطابقة حالياً.</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+            </td>
+            <td>
+              <span class="badge">{{ lead.audit_status }}</span><br />
+              <span class="meta">{{ lead.audit_notes }}</span><br />
+              <span class="meta">التقييم: {{ lead.rating or '-' }} ({{ lead.reviews_count or 0 }})</span>
+            </td>
+            <td>
+              <div class="pitch-box" id="pitch-{{ lead.id }}">{{ lead.generated_pitch }}</div>
+            </td>
+            <td>
+              <select
+                class="status-select"
+                id="select-{{ lead.id }}"
+                onchange="changeStatus({{ lead.id }}, this.value)"
+              >
+                <option value="NEW" {% if lead.outreach_status == 'NEW' %}selected{% endif %}>NEW (جديد)</option>
+                <option value="SENT" {% if lead.outreach_status == 'SENT' %}selected{% endif %}>SENT (تم الإرسال)</option>
+                <option value="REPLIED" {% if lead.outreach_status == 'REPLIED' %}selected{% endif %}>REPLIED (ردّ)</option>
+                <option value="CLOSED" {% if lead.outreach_status == 'CLOSED' %}selected{% endif %}>CLOSED (تم الاتفاق)</option>
+                <option value="IGNORED" {% if lead.outreach_status == 'IGNORED' %}selected{% endif %}>IGNORED (مستبعد)</option>
+              </select>
+            </td>
+            <td>
+              <div class="actions">
+                <button type="button" class="btn-copy" onclick="copyPitch({{ lead.id }})">نسخ الرسالة</button>
+                {% if lead.wa_link %}
+                  <a
+                    href="{{ lead.wa_link }}"
+                    target="_blank"
+                    rel="noopener"
+                    class="btn btn-wa"
+                    onclick="changeStatus({{ lead.id }}, 'SENT', true)"
+                  >فتح واتساب</a>
+                {% else %}
+                  <span class="btn btn-disabled">لا يوجد واتساب</span>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5" style="text-align:center; padding:26px;">
+              لا توجد نتائج مطابقة حالياً. اكتب مجالاً ومدينـة في مربع البحث بالأعلى لبدء الاستخراج.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
 
-  <div class="toast" id="toast">تم نسخ الرسالة</div>
+  <div class="toast" id="toast">تم التنفيذ</div>
 
   <script>
     function showToast(text) {
@@ -187,6 +270,14 @@
       setTimeout(() => { el.style.display = "none"; }, 2200);
     }
 
+    function lockSearchBtn(form) {
+      const btn = document.getElementById("search-btn");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "جاري البحث والفحص...";
+      }
+    }
+
     function copyPitch(id) {
       const text = document.getElementById("pitch-" + id).innerText;
       navigator.clipboard.writeText(text).then(() => {
@@ -194,14 +285,17 @@
       });
     }
 
-    function markSent(id) {
+    function changeStatus(id, newStatus, silent = false) {
       fetch(`/api/leads/${id}/status`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ outreach_status: "SENT" })
-      }).then(() => {
-        const badge = document.getElementById("status-" + id);
-        if (badge) badge.textContent = "SENT";
+        body: JSON.stringify({ outreach_status: newStatus })
+      }).then((res) => {
+        if (res.ok) {
+          const sel = document.getElementById("select-" + id);
+          if (sel) sel.value = newStatus;
+          if (!silent) showToast("تم تحديث حالة العميل إلى " + newStatus);
+        }
       });
     }
   </script>
