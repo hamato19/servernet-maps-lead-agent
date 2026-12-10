@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عملاء خرائط قوقل — SERVERNET</title>
+  <style>
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #12091f;
+      color: #f5f2fa;
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+    }
+    h1 { margin: 0; font-size: 20px; color: #f5c84c; }
+    .meta { font-size: 13px; color: #cfc6df; }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    select, button, a.btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    select {
+      background: #221338;
+      color: #fff;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+    }
+    .btn-filter { background: #f5c84c; color: #160b26; font-weight: bold; }
+    .table-wrap {
+      overflow-x: auto;
+      background: #1b0f2e;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 820px; }
+    th, td {
+      padding: 12px;
+      text-align: right;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      vertical-align: top;
+      font-size: 13px;
+    }
+    th { background: #261540; color: #f5c84c; font-weight: bold; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      background: rgba(245, 200, 76, 0.16);
+      color: #ffd966;
+    }
+    .pitch-box {
+      max-width: 340px;
+      white-space: pre-line;
+      line-height: 1.5;
+      color: #ece6f7;
+    }
+    .actions { display: flex; flex-direction: column; gap: 8px; min-width: 130px; }
+    .btn-copy { background: #37205c; color: #fff; }
+    .btn-wa { background: #1ea852; color: #fff; font-weight: bold; }
+    .btn-disabled { background: #444; color: #aaa; pointer-events: none; }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      background: #f5c84c;
+      color: #140a24;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 13px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>لوحة عملاء خرائط قوقل — SERVERNET</h1>
+      <div class="meta">خدمات الإنترنت الشاملة • servernet.ct.ws • 0508928219</div>
+    </div>
+    <div class="meta">عدد النتائج المعروضة: <strong>{{ leads|length }}</strong></div>
+  </div>
+
+  <form class="filters" method="get" action="/">
+    <select name="audit">
+      <option value="ALL" {% if audit_filter == 'ALL' %}selected{% endif %}>كل حالات الفحص</option>
+      <option value="NO_WEBSITE" {% if audit_filter == 'NO_WEBSITE' %}selected{% endif %}>بدون موقع</option>
+      <option value="SOCIAL_ONLY" {% if audit_filter == 'SOCIAL_ONLY' %}selected{% endif %}>روابط تواصل فقط</option>
+      <option value="NEEDS_UPGRADE" {% if audit_filter == 'NEEDS_UPGRADE' %}selected{% endif %}>يحتاج تطوير</option>
+      <option value="BROKEN_SITE" {% if audit_filter == 'BROKEN_SITE' %}selected{% endif %}>موقع متعطل/بطيء</option>
+    </select>
+
+    <select name="outreach">
+      <option value="ALL" {% if outreach_filter == 'ALL' %}selected{% endif %}>كل حالات التواصل</option>
+      <option value="NEW" {% if outreach_filter == 'NEW' %}selected{% endif %}>جديد (NEW)</option>
+      <option value="SENT" {% if outreach_filter == 'SENT' %}selected{% endif %}>تم الإرسال (SENT)</option>
+      <option value="REPLIED" {% if outreach_filter == 'REPLIED' %}selected{% endif %}>ردّ (REPLIED)</option>
+      <option value="CLOSED" {% if outreach_filter == 'CLOSED' %}selected{% endif %}>تم الاتفاق (CLOSED)</option>
+    </select>
+
+    <button type="submit" class="btn-filter">تطبيق الفلتر</button>
+  </form>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>النشاط التجاري</th>
+          <th>الحالة والتقييم</th>
+          <th>الرسالة المقترحة</th>
+          <th>حالة التواصل</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lead in leads %}
+        <tr>
+          <td>
+            <strong>{{ lead.business_name }}</strong><br />
+            <span class="meta">{{ lead.category or 'نشاط' }}</span><br />
+            <span class="meta">{{ lead.phone or 'بدون رقم' }}</span>
+            {% if lead.website_url %}
+              <br /><a href="{{ lead.website_url }}" target="_blank" style="color:#9ec5ff;font-size:12px;">زيارة الرابط الحالي</a>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge">{{ lead.audit_status }}</span><br />
+            <span class="meta">{{ lead.audit_notes }}</span><br />
+            <span class="meta">تقييم: {{ lead.rating or '-' }} ({{ lead.reviews_count or 0 }})</span>
+          </td>
+          <td>
+            <div class="pitch-box" id="pitch-{{ lead.id }}">{{ lead.generated_pitch }}</div>
+          </td>
+          <td>
+            <span class="badge" id="status-{{ lead.id }}">{{ lead.outreach_status }}</span>
+          </td>
+          <td>
+            <div class="actions">
+              <button type="button" class="btn-copy" onclick="copyPitch({{ lead.id }})">نسخ الرسالة</button>
+              {% if lead.wa_link %}
+                <a
+                  href="{{ lead.wa_link }}"
+                  target="_blank"
+                  rel="noopener"
+                  class="btn btn-wa"
+                  onclick="markSent({{ lead.id }})"
+                >فتح واتساب</a>
+              {% else %}
+                <span class="btn btn-disabled">لا يوجد رقم واتساب</span>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" style="text-align:center; padding:24px;">لا توجد سجلات مطابقة حالياً.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="toast" id="toast">تم نسخ الرسالة</div>
+
+  <script>
+    function showToast(text) {
+      const el = document.getElementById("toast");
+      el.textContent = text;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 2200);
+    }
+
+    function copyPitch(id) {
+      const text = document.getElementById("pitch-" + id).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("تم نسخ الرسالة إلى الحافظة");
+      });
+    }
+
+    function markSent(id) {
+      fetch(`/api/leads/${id}/status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ outreach_status: "SENT" })
+      }).then(() => {
+        const badge = document.getElementById("status-" + id);
+        if (badge) badge.textContent = "SENT";
+      });
+    }
+  </script>
+</body>
+</html>
